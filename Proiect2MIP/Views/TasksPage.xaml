@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Proiect2MIP.ViewModels"
+             xmlns:models="clr-namespace:Proiect2MIP.Models"
+             x:Class="Proiect2MIP.Views.TasksPage"
+             Title="Planificator"
+             BackgroundColor="#F2F5F8">
+
+    <Grid RowDefinitions="Auto, Auto, *">
+        <Border Grid.Row="0" Margin="16,16,16,5" Padding="15" BackgroundColor="White" StrokeShape="RoundRectangle 15" StrokeThickness="0">
+            <Border.Shadow>
+                <Shadow Brush="#000000" Offset="0,4" Radius="10" Opacity="0.1"/>
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="10">
+                <Border Stroke="#E0E0E0" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="5,0">
+                    <Picker Title="Alege materia..." ItemsSource="{Binding AvailableSubjects}" ItemDisplayBinding="{Binding Name}" SelectedItem="{Binding SelectedSubjectForTask}" TextColor="#2C3E50" TitleColor="#95A5A6"/>
+                </Border>
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                    <Entry Grid.Column="0" Placeholder="Ce ai de făcut azi?" Text="{Binding NewTaskTitle}" PlaceholderColor="#95A5A6" TextColor="#2C3E50"/>
+                    <Button Grid.Column="1" Text="+" Command="{Binding AddTaskCommand}" BackgroundColor="#2ECC71" TextColor="White" WidthRequest="50" HeightRequest="40" CornerRadius="10"/>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Margin="16,5,16,10" ColumnSpacing="10">
+            <Border Grid.Column="0" StrokeShape="RoundRectangle 10" BackgroundColor="White" StrokeThickness="0">
+                <SearchBar Placeholder="Caută task..." Text="{Binding SearchText}" FontSize="14" BackgroundColor="Transparent" PlaceholderColor="#95A5A6" TextColor="#2C3E50"/>
+            </Border>
+
+            <Border Grid.Column="1" StrokeShape="RoundRectangle 10" BackgroundColor="White" StrokeThickness="0" WidthRequest="115">
+                <Picker SelectedIndex="{Binding FilterStatusIndex}" Title="Status" TextColor="#2C3E50" TitleColor="#95A5A6" FontSize="14">
+                    <Picker.Items>
+                        <x:String>Toate</x:String>
+                        <x:String>Active</x:String>
+                        <x:String>Gata</x:String>
+                    </Picker.Items>
+                </Picker>
+            </Border>
+        </Grid>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Tasks}" Margin="16,0" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
+                    <Label Text="📝" FontSize="50" HorizontalOptions="Center"/>
+                    <Label Text="Niciun task găsit." TextColor="#95A5A6" HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:StudyTask">
+                    <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="White" Padding="10">
+                        <Border.Shadow>
+                            <Shadow Brush="Black" Offset="0,1" Radius="3" Opacity="0.05"/>
+                        </Border.Shadow>
+
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <CheckBox Grid.Column="0" IsChecked="{Binding IsCompleted, Mode=TwoWay}" Color="#2ECC71">
+                                <CheckBox.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TasksViewModel}}, Path=ToggleCompleteCommand}" CommandParameter="{Binding .}"/>
+                                </CheckBox.GestureRecognizers>
+                            </CheckBox>
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="10,0">
+                                <Label Text="{Binding Title}" FontSize="16" TextColor="#2C3E50">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                            <Setter Property="TextColor" Value="#BDC3C7"/>
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <Label Text="{Binding SubjectName}" 
+                                       FontSize="11" 
+                                       TextColor="{Binding SubjectColor}"
+                                       FontAttributes="Bold"
+                                       Opacity="0.8"/>
+                            </VerticalStackLayout>
+
+                            <ImageButton Grid.Column="2" Source="trash_icon.png" 
+                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TasksViewModel}}, Path=DeleteTaskCommand}" 
+                                         CommandParameter="{Binding .}" 
+                                         BackgroundColor="Transparent" HeightRequest="35" WidthRequest="35" Opacity="0.6"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#2ECC71" VerticalOptions="Center" HorizontalOptions="Center"/>
+    </Grid>
+</ContentPage>

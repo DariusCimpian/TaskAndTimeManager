@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Proiect2MIP.ViewModels"
+             xmlns:models="clr-namespace:Proiect2MIP.Models"
+             x:Class="Proiect2MIP.Views.SubjectsPage"
+             Title="Materiile Mele"
+             BackgroundColor="#F2F5F8">
+    <ContentPage.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="Shadow">
+                <Setter.Value>
+                    <Shadow Brush="Black" Offset="0,2" Radius="5" Opacity="0.1" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, *">
+
+        <Border Grid.Row="0" 
+                Margin="16,16,16,10" 
+                StrokeShape="RoundRectangle 15"
+                StrokeThickness="0"
+                BackgroundColor="White"
+                Padding="15">
+            <Border.Shadow>
+                <Shadow Brush="#3498DB" Offset="0,4" Radius="10" Opacity="0.15"/>
+            </Border.Shadow>
+
+            <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                <Entry Grid.Column="0"
+                       Placeholder="Nume materie nouă..."
+                       Text="{Binding NameInput}"
+                       ClearButtonVisibility="WhileEditing"
+                       TextColor="#2C3E50" 
+                       PlaceholderColor="#95A5A6"/>
+
+                <Border Grid.Column="1" 
+                        StrokeShape="RoundRectangle 8" 
+                        StrokeThickness="1" Stroke="#E0E0E0"
+                        WidthRequest="40" HeightRequest="40"
+                        BackgroundColor="{Binding ColorInput}">
+                    <Entry Text="{Binding ColorInput}" 
+                           TextColor="Transparent"
+                           HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Border>
+
+                <Button Grid.Column="2"
+                        Text="+"
+                        Command="{Binding SaveSubjectCommand}"
+                        FontSize="24"
+                        WidthRequest="50" HeightRequest="50"
+                        CornerRadius="25"
+                        BackgroundColor="#3498DB"
+                        TextColor="White"
+                        Padding="0"/>
+            </Grid>
+        </Border>
+
+        <CollectionView Grid.Row="1" 
+                        ItemsSource="{Binding Subjects}"
+                        SelectionMode="None"
+                        Margin="16,0">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
+                    <Label Text="📚" FontSize="60" HorizontalOptions="Center"/>
+                    <Label Text="Nu ai adăugat nicio materie."
+                           TextColor="#95A5A6"
+                           FontSize="16"
+                           HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Subject">
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <Grid ColumnDefinitions="8, *, Auto">
+
+                            <BoxView Grid.Column="0" 
+                                     Color="{Binding Color}" 
+                                     WidthRequest="8"
+                                     VerticalOptions="Fill"/>
+
+                            <VerticalStackLayout Grid.Column="1" 
+                                                 Padding="15,10" 
+                                                 VerticalOptions="Center">
+                                <Label Text="{Binding Name}" 
+                                       FontSize="18" 
+                                       FontAttributes="Bold"
+                                       TextColor="#2C3E50"/>
+                                <Label Text="Apasă pentru detalii" 
+                                       FontSize="12" 
+                                       TextColor="#95A5A6"/>
+
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SubjectsViewModel}}, Path=SetEditModeCommand}"
+                                                          CommandParameter="{Binding .}"/>
+                                </VerticalStackLayout.GestureRecognizers>
+                            </VerticalStackLayout>
+
+                            <ImageButton Grid.Column="2"
+                                         Source="trash_icon.png" 
+                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SubjectsViewModel}}, Path=DeleteSubjectCommand}"
+                                         CommandParameter="{Binding .}"
+                                         BackgroundColor="Transparent"
+                                         WidthRequest="40"
+                                         HeightRequest="40"
+                                         Margin="0,0,10,0"
+                                         Aspect="AspectFit">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroupList>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                        </VisualStateGroup>
+                                    </VisualStateGroupList>
+                                </VisualStateManager.VisualStateGroups>
+                            </ImageButton>
+                        </Grid>
+                    </Border>
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.RowSpan="2" 
+                           IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center"
+                           Color="#3498DB"/>
+    </Grid>
+</ContentPage>

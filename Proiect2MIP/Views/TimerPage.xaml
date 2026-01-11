@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Proiect2MIP.ViewModels"
+             x:Class="Proiect2MIP.Views.TimerPage"
+             Title="Focus Timer"
+             BackgroundColor="#F2F5F8">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20">
+
+            <Border Stroke="#BDC3C7" StrokeThickness="1" StrokeShape="RoundRectangle 10" BackgroundColor="White" Padding="10">
+                <VerticalStackLayout>
+                    <Label Text="Alege Materia:" FontSize="12" TextColor="Gray"/>
+                    <Picker Title="Selectează aici..."
+                            ItemsSource="{Binding AvailableSubjects}"
+                            ItemDisplayBinding="{Binding Name}"
+                            SelectedItem="{Binding SelectedSubject}"
+                            TextColor="#2C3E50"
+                            FontSize="18"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding CurrentModeText}" 
+                   TextColor="{Binding CurrentModeColor}"
+                   FontSize="24" FontAttributes="Bold"
+                   HorizontalOptions="Center"/>
+
+            <Grid HeightRequest="250" WidthRequest="250" HorizontalOptions="Center">
+                <Border Stroke="{Binding CurrentModeColor}"
+                        StrokeThickness="8"
+                        StrokeShape="RoundRectangle 125"
+                        BackgroundColor="White">
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+                        <Label Text="{Binding TimeDisplay}"
+                               FontSize="60" FontAttributes="Bold"
+                               TextColor="#2C3E50"/>
+                        <Label Text="minute" HorizontalOptions="Center" TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*, *, *" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="Reset" Command="{Binding ResetTimerCommand}" BackgroundColor="LightGray" TextColor="Black"/>
+                <Button Grid.Column="1" Text="{Binding StartStopButtonText}" Command="{Binding ToggleTimerCommand}" BackgroundColor="{Binding CurrentModeColor}" TextColor="White" FontAttributes="Bold"/>
+                <Button Grid.Column="2" Text="Skip" Command="{Binding ToggleModeCommand}" BackgroundColor="LightGray" TextColor="Black"/>
+            </Grid>
+
+            <Border StrokeThickness="0" BackgroundColor="White" StrokeShape="RoundRectangle 10" Padding="15" Margin="0,10,0,0">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Configurare Timp" FontAttributes="Bold" TextColor="#2C3E50"/>
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="Durată Studiu" TextColor="#E67E22"/>
+                        <Label Text="{Binding FocusMinutes, StringFormat='{0} min'}"/>
+                    </Grid>
+                    <Slider Minimum="1" Maximum="60" Value="{Binding FocusMinutes}" IsEnabled="{Binding IsNotRunning}" MinimumTrackColor="#E67E22" ThumbColor="#E67E22"/>
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="Durată Pauză" TextColor="#2ECC71"/>
+                        <Label Text="{Binding BreakMinutes, StringFormat='{0} min'}"/>
+                    </Grid>
+                    <Slider Minimum="1" Maximum="30" Value="{Binding BreakMinutes}" IsEnabled="{Binding IsNotRunning}" MinimumTrackColor="#2ECC71" ThumbColor="#2ECC71"/>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
